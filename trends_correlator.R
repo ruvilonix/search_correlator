@@ -7,9 +7,8 @@ TIME_RANGE   <- "2004-01-01 2026-03-24"
 RELATED_N    <- 10
 MIN_DMAS     <- 10
 P_THRESHOLD  <- 0.01
-SLEEP_MIN    <- 3
-SLEEP_MAX    <- 6
-SLEEP_ERROR  <- 20
+SLEEP_TIME  <- 1
+SLEEP_ERROR  <- 45
 
 # ============================================================
 # HELPERS
@@ -54,10 +53,20 @@ safe_fetch <- function(term, target_vals, max_retries = 3) {
     result <- tryCatch({
       fetch_and_score(term, target_vals)
     }, error = function(e) {
+      # "No data" is a definitive answer, not a transient error
+      if (grepl("No data returned", e$message, fixed = TRUE)) {
+        message(sprintf("      No data for '%s', skipping", term))
+        return("NO_DATA")
+      }
       message(sprintf("      ERROR (attempt %d/%d): %s", attempt, max_retries, e$message))
       Sys.sleep(SLEEP_ERROR)
       NULL
     })
+    # Definitive no-data: record and bail immediately
+    if (identical(result, "NO_DATA")) {
+      add_result(term, NA_real_, NA_real_, 0L, depth = -1L, parent_term = "NO_DATA")
+      return(NULL)
+    }
     if (!is.null(result)) return(result)
   }
   message(sprintf("      Failed after %d attempts, skipping '%s'", max_retries, term))
@@ -65,7 +74,7 @@ safe_fetch <- function(term, target_vals, max_retries = 3) {
   NULL
 }
 
-sleep_random <- function() Sys.sleep(runif(1, SLEEP_MIN, SLEEP_MAX))
+sleep <- function() Sys.sleep(SLEEP_TIME)
 
 # ============================================================
 # STATE
@@ -120,7 +129,7 @@ explore_seed <- function(seed, target_vals) {
   message(sprintf("    r=%s  p=%s  n=%d",
                   ifelse(is.na(res$r), "NA", sprintf("%.3f", res$r)),
                   format(res$p, scientific = TRUE, digits = 2), res$n))
-  sleep_random()
+  sleep()
   
   if (is.na(res$p) || res$p > P_THRESHOLD) {
     message("    Seed p above threshold (or NA), no expansion")
@@ -155,7 +164,7 @@ explore_seed <- function(seed, target_vals) {
       message(sprintf("      r=%s  p=%s  n=%d",
                       ifelse(is.na(cr$r), "NA", sprintf("%.3f", cr$r)),
                       format(cr$p, scientific = TRUE, digits = 2), cr$n))
-      sleep_random()
+      sleep()
       
       if (!is.na(cr$p)) child_results[[child]] <- cr
     }
