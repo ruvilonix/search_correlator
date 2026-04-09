@@ -111,6 +111,7 @@ while (length(queue) > 0) {
     if (is.null(term_vals)) {
       message("  -> no data")
       results[term] <- NA
+      Sys.sleep(SLEEP_ERROR)
     } else {
       r             <- pearson_r(target_vals, term_vals)
       results[term] <- r
