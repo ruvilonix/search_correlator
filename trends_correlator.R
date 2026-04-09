@@ -22,10 +22,10 @@ fetch_term <- function(term) {
 
 extract_dma_vals <- function(res) {
   df <- res$interest_by_dma
-  if (is.null(df) || nrow(df) == 0) return(NULL)
+  if (is.null(df) || nrow(df) == 0) return("no_data")
   df$hits <- suppressWarnings(as.numeric(df$hits))
   df <- df[!is.na(df$hits), ]
-  if (nrow(df) < MIN_DMAS) return(NULL)
+  if (nrow(df) < MIN_DMAS) return("too_few")
   setNames(df$hits, df$location)
 }
 
@@ -89,6 +89,7 @@ while (length(queue) > 0) {
   term <- trimws(queue[1])
   
   if (term %in% names(results) || nchar(term) == 0) {
+    message(sprintf("[%d] '%s'  -> already seen", iter, term))
     queue <- queue[-1]
     next
   }
@@ -108,10 +109,13 @@ while (length(queue) > 0) {
     res       <- fetch_term(term)
     term_vals <- extract_dma_vals(res)
     
-    if (is.null(term_vals)) {
-      message("  -> no data")
+    if (identical(term_vals, "no_data")) {
+      message("  -> no data returned")
       results[term] <- NA
       Sys.sleep(SLEEP_ERROR)
+    } else if (identical(term_vals, "too_few")) {
+      message(sprintf("  -> skipped (too few DMAs)"))
+      results[term] <- NA
     } else {
       r             <- pearson_r(target_vals, term_vals)
       results[term] <- r
