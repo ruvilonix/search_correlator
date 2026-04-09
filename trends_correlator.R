@@ -42,8 +42,7 @@ pearson_r <- function(a, b) {
   cor(a[common], b[common], method = "pearson", use = "complete.obs")
 }
 
-save_state <- function(visited, results, queue, seeds_remaining) {
-  saveRDS(visited,         "data/visited.rds")
+save_state <- function(results, queue, seeds_remaining) {
   saveRDS(results,         "data/results.rds")
   saveRDS(queue,           "data/queue.rds")
   saveRDS(seeds_remaining, "data/seeds_remaining.rds")
@@ -52,23 +51,22 @@ save_state <- function(visited, results, queue, seeds_remaining) {
 # ============================================================
 # STARTUP — resume or initialize
 # ============================================================
-if (file.exists("data/visited.rds")) {
+if (file.exists("data/results.rds")) {
   message("Resuming from saved state...")
-  visited         <- readRDS("data/visited.rds")
   results         <- readRDS("data/results.rds")
   queue           <- readRDS("data/queue.rds")
   seeds_remaining <- readRDS("data/seeds_remaining.rds")
 } else {
   message("Starting fresh...")
   all_seeds       <- readLines("data/seeds.txt")
-  visited         <- character(0)
+  all_seeds       <- trimws(all_seeds[nchar(trimws(all_seeds)) > 0])
   results         <- setNames(numeric(0), character(0))
   seeds_remaining <- tail(all_seeds, -50)
   queue           <- head(all_seeds, 50)
 }
 
 message(sprintf("Visited: %d | Queue: %d | Seeds left: %d",
-                length(visited), length(queue), length(seeds_remaining)))
+                length(results), length(queue), length(seeds_remaining)))
 
 # ============================================================
 # LOAD TARGET
@@ -92,12 +90,12 @@ while (length(queue) > 0) {
   queue <- queue[-1]
   saveRDS(queue, "data/queue.rds")
   
-  if (term %in% visited || nchar(term) == 0) next
+  if (term %in% names(results) || nchar(term) == 0) next
   
   # Refill queue from seeds if running low
   if (length(queue) < 20 && length(seeds_remaining) > 0) {
     n               <- min(50, length(seeds_remaining))
-    queue           <- unique(c(queue, setdiff(seeds_remaining[1:n], visited)))
+    queue           <- unique(c(queue, setdiff(seeds_remaining[1:n], names(results))))
     seeds_remaining <- seeds_remaining[-(1:n)]
     saveRDS(seeds_remaining, "data/seeds_remaining.rds")
     message(sprintf("  [Refill] +%d seeds, %d remaining", n, length(seeds_remaining)))
@@ -111,6 +109,7 @@ while (length(queue) > 0) {
     
     if (is.null(term_vals)) {
       message("  -> no data")
+      results[term] <- NA
     } else {
       r             <- pearson_r(target_vals, term_vals)
       results[term] <- r
@@ -122,7 +121,7 @@ while (length(queue) > 0) {
       cutoff_r <- if (length(top_r) >= TOP_N) top_r[TOP_N] else 0
       
       if (!is.na(r) && abs(r) >= cutoff_r) {
-        new_terms <- setdiff(extract_related(res), visited)
+        new_terms <- setdiff(extract_related(res), names(results))
         if (length(new_terms) > 0) {
           queue <- unique(c(new_terms, queue))
           if (length(queue) > MAX_QUEUE) queue <- queue[1:MAX_QUEUE]
@@ -131,8 +130,7 @@ while (length(queue) > 0) {
       }
     }
     
-    visited <- c(visited, term)
-    save_state(visited, results, queue, seeds_remaining)
+    save_state(results, queue, seeds_remaining)
     
     # Progress snapshot every 25 terms
     if (iter %% 25 == 0) {
