@@ -6,9 +6,9 @@ library(gtrendsR)
 TIME_RANGE      <- "2004-01-01 2026-03-24"
 MAX_QUEUE       <- 2000    # cap queue size
 RELATED_N       <- 10      # related queries to fetch per term
-SLEEP_MIN       <- 2
-SLEEP_MAX       <- 5
-SLEEP_ERROR     <- 10
+SLEEP_MIN       <- 4
+SLEEP_MAX       <- 10
+SLEEP_ERROR     <- 25
 MIN_DMAS        <- 10      # skip term if fewer DMAs have data
 SEED_BATCH      <- 50      # how many seeds to load into queue at once
 
@@ -238,8 +238,8 @@ while (nrow(queue) > 0) {
     if (iter %% 25 == 0) {
       valid <- results[!is.na(results$p), ]
       top   <- valid[order(valid$p), ]
-      message("\n--- Top 10 so far (by p-value) ---")
-      for (i in seq_len(min(10, nrow(top)))) {
+      message("\n--- Top 30 so far (by p-value) ---")
+      for (i in seq_len(min(30, nrow(top)))) {
         message(sprintf("  r=%.3f  p=%s  n=%d  depth=%d  %s",
                         top$r[i],
                         format(top$p[i], scientific = TRUE, digits = 2),
@@ -253,13 +253,13 @@ while (nrow(queue) > 0) {
     
     Sys.sleep(runif(1, SLEEP_MIN, SLEEP_MAX))
     
-  }, error = function(e) {
+  }, error = function(e) { # TODO for null data, it immediately retries. for error, it adds to end of queue. make consistent
     message("  -> ERROR: ", e$message)
     # Re-add to front of queue to retry
     retry_row   <- data.frame(term = term, parent_p = parent_p,
                               depth = depth, parent_term = parent_tm,
                               stringsAsFactors = FALSE)
-    queue      <<- rbind(retry_row, queue[-1, ])
+    queue <<- rbind(queue[queue$term != term, ], retry_row)
     saveRDS(queue, "data/queue.rds")
     Sys.sleep(SLEEP_ERROR)
   })
