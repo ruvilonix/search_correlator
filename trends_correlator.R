@@ -86,11 +86,12 @@ iter <- 0
 while (length(queue) > 0) {
   iter <- iter + 1
   
-  term  <- trimws(queue[1])
-  queue <- queue[-1]
-  saveRDS(queue, "data/queue.rds")
+  term <- trimws(queue[1])
   
-  if (term %in% names(results) || nchar(term) == 0) next
+  if (term %in% names(results) || nchar(term) == 0) {
+    queue <- queue[-1]
+    next
+  }
   
   # Refill queue from seeds if running low
   if (length(queue) < 20 && length(seeds_remaining) > 0) {
@@ -130,6 +131,7 @@ while (length(queue) > 0) {
       }
     }
     
+    queue <- queue[-1]  # remove term only after results are saved
     save_state(results, queue, seeds_remaining)
     
     # Progress snapshot every 25 terms
