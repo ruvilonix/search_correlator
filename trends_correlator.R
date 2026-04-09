@@ -3,13 +3,14 @@ library(gtrendsR)
 # ============================================================
 # CONFIG
 # ============================================================
-TIME_RANGE   <- "2004-01-01 2026-03-24"
-MAX_QUEUE    <- 2000   # cap queue size
-RELATED_N    <- 10     # related queries to add per high-r term
-SLEEP_MIN    <- 2
-SLEEP_MAX    <- 5
-SLEEP_ERROR  <- 10
-MIN_DMAS     <- 100     # skip term if fewer DMAs have data
+TIME_RANGE  <- "2004-01-01 2026-03-24"
+TOP_N       <- 20      # expand related queries for top N results by |r|
+MAX_QUEUE   <- 2000    # cap queue size
+RELATED_N   <- 10      # related queries to add per high-r term
+SLEEP_MIN   <- 2
+SLEEP_MAX   <- 5
+SLEEP_ERROR <- 10
+MIN_DMAS    <- 100     # skip term if fewer DMAs have data
 
 # ============================================================
 # HELPERS
@@ -89,9 +90,9 @@ while (length(queue) > 0) {
   
   term  <- trimws(queue[1])
   queue <- queue[-1]
-  saveRDS(queue, "data/queue.rds")  # save before processing so crashes don't lose term
+  saveRDS(queue, "data/queue.rds")
   
-  if (term %in% visited || nchar(trimws(term)) == 0) next
+  if (term %in% visited || nchar(term) == 0) next
   
   # Refill queue from seeds if running low
   if (length(queue) < 20 && length(seeds_remaining) > 0) {
@@ -116,13 +117,15 @@ while (length(queue) > 0) {
       
       message(sprintf("  -> r = %s", ifelse(is.na(r), "NA", round(r, 3))))
       
+      # Expand related queries if this term is in the top N by |r|
       top_r    <- sort(abs(results[!is.na(results)]), decreasing = TRUE)
-      cutoff_r <- if (length(top_r) >= top_n) top_r[top_n] else 0
+      cutoff_r <- if (length(top_r) >= TOP_N) top_r[TOP_N] else 0
       
       if (!is.na(r) && abs(r) >= cutoff_r) {
         new_terms <- setdiff(extract_related(res), visited)
         if (length(new_terms) > 0) {
           queue <- unique(c(new_terms, queue))
+          if (length(queue) > MAX_QUEUE) queue <- queue[1:MAX_QUEUE]
           message(sprintf("  -> added %d related terms", length(new_terms)))
         }
       }
@@ -130,11 +133,25 @@ while (length(queue) > 0) {
     
     visited <- c(visited, term)
     save_state(visited, results, queue, seeds_remaining)
+    
+    # Progress snapshot every 25 terms
+    if (iter %% 25 == 0) {
+      top <- sort(results[!is.na(results)], decreasing = TRUE)
+      message("\n--- Top 10 so far ---")
+      for (nm in names(head(top, 10))) message(sprintf("  %.3f  %s", top[nm], nm))
+      message("---------------------\n")
+      write.csv(
+        data.frame(term = names(results), pearson_r = as.numeric(results))[
+          order(-abs(as.numeric(results))), ],
+        "data/results_snapshot.csv", row.names = FALSE
+      )
+    }
+    
     Sys.sleep(runif(1, SLEEP_MIN, SLEEP_MAX))
     
   }, error = function(e) {
     message("  -> ERROR: ", e$message)
-    queue <<- unique(c(queue, term))  # requeue for later retry
+    queue <<- unique(c(queue, term))
     saveRDS(queue, "data/queue.rds")
     Sys.sleep(SLEEP_ERROR)
   })
@@ -145,6 +162,6 @@ while (length(queue) > 0) {
 # ============================================================
 res_df <- data.frame(term = names(results), pearson_r = as.numeric(results))
 res_df <- res_df[order(-abs(res_df$pearson_r)), ]
-write.csv(res_df, "results_final.csv", row.names = FALSE)
-message("Done. Results written to results_final.csv")
+write.csv(res_df, "data/results_final.csv", row.names = FALSE)
+message("Done. Results written to data/results_final.csv")
 print(head(res_df, 20))
