@@ -58,11 +58,22 @@ if (file.exists("data/results.rds")) {
   seeds_remaining <- readRDS("data/seeds_remaining.rds")
 } else {
   message("Starting fresh...")
-  all_seeds       <- readLines("data/seeds.txt")
-  all_seeds       <- trimws(all_seeds[nchar(trimws(all_seeds)) > 0])
   results         <- setNames(numeric(0), character(0))
-  seeds_remaining <- tail(all_seeds, -50)
-  queue           <- head(all_seeds, 50)
+  seeds_remaining <- character(0)
+  queue           <- character(0)
+}
+
+# Always merge seeds.txt so new lines added later are picked up on restart
+all_seeds       <- readLines("data/seeds.txt")
+all_seeds       <- trimws(all_seeds[nchar(trimws(all_seeds)) > 0])
+new_seeds       <- setdiff(all_seeds, c(names(results), queue, seeds_remaining))
+seeds_remaining <- c(seeds_remaining, new_seeds)
+if (length(new_seeds) > 0) message(sprintf("  [seeds.txt] %d new seeds added", length(new_seeds)))
+
+# On a fresh start, kick off with the first 50
+if (length(queue) == 0 && length(seeds_remaining) > 0) {
+  queue           <- head(seeds_remaining, 50)
+  seeds_remaining <- tail(seeds_remaining, -50)
 }
 
 message(sprintf("Visited: %d | Queue: %d | Seeds left: %d",
@@ -89,7 +100,7 @@ while (length(queue) > 0) {
   term <- trimws(queue[1])
   
   if (term %in% names(results) || nchar(term) == 0) {
-    message(sprintf("[%d] '%s'  -> already seen", iter, term))
+    message(sprintf("[%d] '%s'  -> already seen", iter, term)) 
     queue <- queue[-1]
     next
   }
