@@ -31,7 +31,7 @@ extract_related <- function(res) {
   rq <- res$related_queries
   if (is.null(rq) || nrow(rq) == 0) return(character(0))
   top <- rq[rq$related_topics == "top", ]
-  head(top$value, RELATED_N)
+  top$value
 }
 
 cor_with_target <- function(term_vals, target_vals) {
@@ -150,7 +150,7 @@ explore_seed <- function(seed, target_vals) {
   repeat {
     depth <- depth + 1L
     
-    children <- setdiff(current_related, results$term)
+    children <- head(setdiff(current_related, results$term), RELATED_N)
     children <- children[nchar(trimws(children)) > 0]
     
     if (length(children) == 0) {
