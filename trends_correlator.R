@@ -4,13 +4,13 @@ library(gtrendsR)
 # CONFIG
 # ============================================================
 TIME_RANGE  <- "2004-01-01 2026-03-24"
-TOP_N       <- 20      # expand related queries for top N results by |r|
+TOP_N       <- 20      # expand related queries for top N results by |p|
 MAX_QUEUE   <- 2000    # cap queue size
 RELATED_N   <- 10      # related queries to add per high-r term
 SLEEP_MIN   <- 2
 SLEEP_MAX   <- 5
 SLEEP_ERROR <- 10
-MIN_DMAS    <- 100     # skip term if fewer DMAs have data
+MIN_DMAS    <- 10     # skip term if fewer DMAs have data
 
 # ============================================================
 # HELPERS
@@ -36,10 +36,17 @@ extract_related <- function(res) {
   head(top$value, RELATED_N)
 }
 
-pearson_r <- function(a, b) {
+cor_test <- function(a, b) {
   common <- intersect(names(a), names(b))
-  if (length(common) < MIN_DMAS) return(NA_real_)
-  cor(a[common], b[common], method = "pearson", use = "complete.obs")
+  if (length(common) < MIN_DMAS) return(list(r = NA_real_, p = NA_real_, n = length(common)))
+  ct <- cor.test(a[common], b[common], method = "pearson")
+  list(r = unname(ct$estimate), p = ct$p.value, n = length(common))
+}
+
+# results is a dataframe with columns: term, r, p, n_dmas
+results_add <- function(results, term, r, p, n) {
+  rbind(results, data.frame(term = term, r = r, p = p, n_dmas = n,
+                            stringsAsFactors = FALSE))
 }
 
 save_state <- function(results, queue, seeds_remaining) {
@@ -58,7 +65,9 @@ if (file.exists("data/results.rds")) {
   seeds_remaining <- readRDS("data/seeds_remaining.rds")
 } else {
   message("Starting fresh...")
-  results         <- setNames(numeric(0), character(0))
+  results         <- data.frame(term = character(0), r = numeric(0),
+                                p = numeric(0), n_dmas = integer(0),
+                                stringsAsFactors = FALSE)
   seeds_remaining <- character(0)
   queue           <- character(0)
 }
@@ -66,7 +75,7 @@ if (file.exists("data/results.rds")) {
 # Always merge seeds.txt so new lines added later are picked up on restart
 all_seeds       <- readLines("data/seeds.txt")
 all_seeds       <- trimws(all_seeds[nchar(trimws(all_seeds)) > 0])
-new_seeds       <- setdiff(all_seeds, c(names(results), queue, seeds_remaining))
+new_seeds       <- setdiff(all_seeds, c(results$term, queue, seeds_remaining))
 seeds_remaining <- c(seeds_remaining, new_seeds)
 if (length(new_seeds) > 0) message(sprintf("  [seeds.txt] %d new seeds added", length(new_seeds)))
 
@@ -77,7 +86,7 @@ if (length(queue) == 0 && length(seeds_remaining) > 0) {
 }
 
 message(sprintf("Visited: %d | Queue: %d | Seeds left: %d",
-                length(results), length(queue), length(seeds_remaining)))
+                nrow(results), length(queue), length(seeds_remaining)))
 
 # ============================================================
 # LOAD TARGET
@@ -99,8 +108,8 @@ while (length(queue) > 0) {
   
   term <- trimws(queue[1])
   
-  if (term %in% names(results) || nchar(term) == 0) {
-    message(sprintf("[%d] '%s'  -> already seen", iter, term)) 
+  if (term %in% results$term || nchar(term) == 0) {
+    message(sprintf("[%d] '%s'  -> already seen", iter, term))  
     queue <- queue[-1]
     next
   }
@@ -108,7 +117,7 @@ while (length(queue) > 0) {
   # Refill queue from seeds if running low
   if (length(queue) < 20 && length(seeds_remaining) > 0) {
     n               <- min(50, length(seeds_remaining))
-    queue           <- unique(c(queue, setdiff(seeds_remaining[1:n], names(results))))
+    queue           <- unique(c(queue, setdiff(seeds_remaining[1:n], results$term)))
     seeds_remaining <- seeds_remaining[-(1:n)]
     saveRDS(seeds_remaining, "data/seeds_remaining.rds")
     message(sprintf("  [Refill] +%d seeds, %d remaining", n, length(seeds_remaining)))
@@ -122,23 +131,27 @@ while (length(queue) > 0) {
     
     if (identical(term_vals, "no_data")) {
       message("  -> no data returned")
-      results[term] <- NA
+      results <- results_add(results, term, NA, NA, 0)
       Sys.sleep(SLEEP_ERROR)
     } else if (identical(term_vals, "too_few")) {
-      message(sprintf("  -> skipped (too few DMAs)"))
-      results[term] <- NA
+      message("  -> skipped (too few DMAs)")
+      results <- results_add(results, term, NA, NA, 0)
     } else {
-      r             <- pearson_r(target_vals, term_vals)
-      results[term] <- r
+      ct <- cor_test(target_vals, term_vals)
+      results <- results_add(results, term, ct$r, ct$p, ct$n)
       
-      message(sprintf("  -> r = %s", ifelse(is.na(r), "NA", round(r, 3))))
+      message(sprintf("  -> r = %s | p = %s | n = %d",
+                      ifelse(is.na(ct$r), "NA", round(ct$r, 3)),
+                      ifelse(is.na(ct$p), "NA", format(ct$p, scientific = TRUE, digits = 2)),
+                      ct$n))
       
-      # Expand related queries if this term is in the top N by |r|
-      top_r    <- sort(abs(results[!is.na(results)]), decreasing = TRUE)
-      cutoff_r <- if (length(top_r) >= TOP_N) top_r[TOP_N] else 0
+      # Expand related queries if this term is in the top N by p-value
+      valid    <- results[!is.na(results$p), ]
+      top_p    <- sort(valid$p)
+      cutoff_p <- if (nrow(valid) >= TOP_N) top_p[TOP_N] else Inf
       
-      if (!is.na(r) && abs(r) >= cutoff_r) {
-        new_terms <- setdiff(extract_related(res), names(results))
+      if (!is.na(ct$p) && ct$p <= cutoff_p) {
+        new_terms <- setdiff(extract_related(res), results$term)
         if (length(new_terms) > 0) {
           queue <- unique(c(new_terms, queue))
           if (length(queue) > MAX_QUEUE) queue <- queue[1:MAX_QUEUE]
@@ -152,15 +165,18 @@ while (length(queue) > 0) {
     
     # Progress snapshot every 25 terms
     if (iter %% 25 == 0) {
-      top <- sort(results[!is.na(results)], decreasing = TRUE)
-      message("\n--- Top 10 so far ---")
-      for (nm in names(head(top, 10))) message(sprintf("  %.3f  %s", top[nm], nm))
-      message("---------------------\n")
-      write.csv(
-        data.frame(term = names(results), pearson_r = as.numeric(results))[
-          order(-abs(as.numeric(results))), ],
-        "data/results_snapshot.csv", row.names = FALSE
-      )
+      valid <- results[!is.na(results$p), ]
+      top   <- valid[order(valid$p), ]
+      message("\n--- Top 10 so far (by p-value) ---")
+      for (i in seq_len(min(10, nrow(top)))) {
+        message(sprintf("  r=%.3f  p=%s  n=%d  %s",
+                        top$r[i],
+                        format(top$p[i], scientific = TRUE, digits = 2),
+                        top$n_dmas[i],
+                        top$term[i]))
+      }
+      message("----------------------------------\n")
+      write.csv(results[order(results$p), ], "data/results_snapshot.csv", row.names = FALSE)
     }
     
     Sys.sleep(runif(1, SLEEP_MIN, SLEEP_MAX))
@@ -176,8 +192,7 @@ while (length(queue) > 0) {
 # ============================================================
 # FINAL OUTPUT
 # ============================================================
-res_df <- data.frame(term = names(results), pearson_r = as.numeric(results))
-res_df <- res_df[order(-abs(res_df$pearson_r)), ]
+res_df <- results[order(results$p), ]
 write.csv(res_df, "data/results_final.csv", row.names = FALSE)
 message("Done. Results written to data/results_final.csv")
 print(head(res_df, 20))
