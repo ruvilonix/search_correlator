@@ -9,6 +9,7 @@ MIN_DMAS     <- 10
 P_THRESHOLD  <- 0.01
 SLEEP_TIME  <- 1
 SLEEP_ERROR  <- 45
+SEEDS_FILE <- "data/common_disease_seeds.txt"
 
 # ============================================================
 # HELPERS
@@ -110,9 +111,14 @@ message(sprintf("Target: '%s' | %d DMAs", target$term, length(target_vals)))
 # ============================================================
 # BUILD SEED LIST (skip already-scored seeds)
 # ============================================================
-all_seeds <- readLines("data/seeds.txt")
+
+if (!file.exists(SEEDS_FILE)) stop(paste("Create a text file with one word per line at", SEEDS_FILE))
+
+all_seeds <- readLines(SEEDS_FILE)
 all_seeds <- trimws(all_seeds[nchar(trimws(all_seeds)) > 0])
 all_seeds <- unique(all_seeds)
+all_seeds <- all_seeds[!grepl("^#", all_seeds)] 
+all_seeds <- tolower(all_seeds)
 seeds     <- sample(setdiff(all_seeds, results$term))
 message(sprintf("Seeds: %d total, %d already done, %d to go",
                 length(all_seeds), length(all_seeds) - length(seeds), length(seeds)))
