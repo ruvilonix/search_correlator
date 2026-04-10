@@ -12,4 +12,4 @@ Results are saved after every five seeds to `output/results_snapshot.csv`.
 
 Retrieving too many results too quickly can lead to rate limiting/errors. The time between retrieval can be increased with the `SLEEP_TIME` variable. `ERROR_SLEEP_TIMES <- c(5, 20, 45, 90, 120)` specifies how long to delay after an error. For example, first the script will wait 5 seconds. If there is an error again, wait 20 seconds, and so on.
 
-If the script is stopped and restarted, progress will not be lost for correlations already tested, except for the terms related to the seed word that is currently in progress.
+If the script is stopped and restarted, progress will be saved for correlations already tested, except for the terms related to the seed word that is currently in progress.
