@@ -98,6 +98,9 @@ sleep <- function() Sys.sleep(SLEEP_TIME)
 # ============================================================
 # STATE
 # ============================================================
+dir.create("data",   showWarnings = FALSE, recursive = TRUE)
+dir.create("output", showWarnings = FALSE, recursive = TRUE)
+
 if (file.exists("data/results.rds")) {
   results <- readRDS("data/results.rds")
   message(sprintf("Resumed: %d terms already scored", nrow(results)))
@@ -232,7 +235,7 @@ for (i in seq_along(seeds)) {
                       top$n_dmas[j], top$depth[j], top$term[j]))
     }
     message("---------------------\n")
-    write.csv(results[order(results$p), ], "data/results_snapshot.csv", row.names = FALSE)
+    write.csv(results[order(results$p), ], "output/results_snapshot.csv", row.names = FALSE)
   }
 }
 
@@ -240,6 +243,6 @@ for (i in seq_along(seeds)) {
 # FINAL
 # ============================================================
 results <- results[order(results$p), ]
-write.csv(results, "data/results_final.csv", row.names = FALSE)
-message("Done. Results written to data/results_final.csv")
+write.csv(results, "output/results_final.csv", row.names = FALSE)
+message("Done. Results written to output/results_final.csv")
 print(head(results, 20))
