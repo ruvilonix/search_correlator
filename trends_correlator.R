@@ -49,6 +49,18 @@ fetch_and_score <- function(term, target_vals) {
   list(r = ct$r, p = ct$p, n = ct$n, related = extract_related(res))
 }
 
+commit_branch <- function(branch_results) {
+  if (length(branch_results) == 0) return()
+  new_rows <- do.call(rbind, lapply(names(branch_results), function(term) {
+    x <- branch_results[[term]]
+    data.frame(term=term, r=x$r, p=x$p, n_dmas=x$n,
+               depth=x$depth, parent_term=x$parent_term,
+               stringsAsFactors=FALSE)
+  }))
+  results <<- rbind(results, new_rows)
+  saveRDS(results, "data/results.rds")
+}
+
 safe_fetch <- function(term, target_vals, max_retries = 3) {
   for (attempt in seq_len(max_retries)) {
     result <- tryCatch({
@@ -65,13 +77,11 @@ safe_fetch <- function(term, target_vals, max_retries = 3) {
     })
     # Definitive no-data: record and bail immediately
     if (identical(result, "NO_DATA")) {
-      add_result(term, NA_real_, NA_real_, 0L, depth = -1L, parent_term = "NO_DATA")
       return(NULL)
     }
     if (!is.null(result)) return(result)
   }
   message(sprintf("      Failed after %d attempts, skipping '%s'", max_retries, term))
-  add_result(term, NA_real_, NA_real_, 0L, depth = -1L, parent_term = "FAILED")
   NULL
 }
 
@@ -89,15 +99,6 @@ if (file.exists("data/results.rds")) {
     n_dmas = integer(0), depth = integer(0), parent_term = character(0),
     stringsAsFactors = FALSE
   )
-}
-
-add_result <- function(term, r, p, n, depth, parent_term) {
-  results <<- rbind(results, data.frame(
-    term = term, r = r, p = p, n_dmas = n,
-    depth = depth, parent_term = parent_term,
-    stringsAsFactors = FALSE
-  ))
-  saveRDS(results, "data/results.rds")
 }
 
 # ============================================================
@@ -127,11 +128,13 @@ message(sprintf("Seeds: %d total, %d already done, %d to go",
 # CORE: Greedy depth-first from a single seed
 # ============================================================
 explore_seed <- function(seed, target_vals) {
+  branch_results <- list()
+  
   message(sprintf("  [depth 0] '%s'", seed))
   res <- safe_fetch(seed, target_vals)
   if (is.null(res)) return(invisible())
   
-  add_result(seed, res$r, res$p, res$n, depth = 0L, parent_term = NA_character_)
+  branch_results[[seed]] <- list(r=res$r, p=res$p, n=res$n, depth=0L, parent_term=NA_character_)
   message(sprintf("    r=%s  p=%s  n=%d",
                   ifelse(is.na(res$r), "NA", sprintf("%.3f", res$r)),
                   format(res$p, scientific = TRUE, digits = 2), res$n))
@@ -139,6 +142,7 @@ explore_seed <- function(seed, target_vals) {
   
   if (is.na(res$p) || res$p > P_THRESHOLD) {
     message("    Seed p above threshold (or NA), no expansion")
+    commit_branch(branch_results)
     return(invisible())
   }
   
@@ -155,6 +159,7 @@ explore_seed <- function(seed, target_vals) {
     
     if (length(children) == 0) {
       message(sprintf("    No unseen children at depth %d, stopping", depth))
+      commit_branch(branch_results) 
       break
     }
     
@@ -166,7 +171,7 @@ explore_seed <- function(seed, target_vals) {
       cr <- safe_fetch(child, target_vals)
       if (is.null(cr)) next
       
-      add_result(child, cr$r, cr$p, cr$n, depth = depth, parent_term = current_term)
+      branch_results[[child]] <- list(r=cr$r, p=cr$p, n=cr$n, depth=depth, parent_term=current_term)
       message(sprintf("      r=%s  p=%s  n=%d",
                       ifelse(is.na(cr$r), "NA", sprintf("%.3f", cr$r)),
                       format(cr$p, scientific = TRUE, digits = 2), cr$n))
@@ -177,6 +182,7 @@ explore_seed <- function(seed, target_vals) {
     
     if (length(child_results) == 0) {
       message(sprintf("    No valid children at depth %d, stopping", depth))
+      commit_branch(branch_results)
       break
     }
     
@@ -188,6 +194,7 @@ explore_seed <- function(seed, target_vals) {
       message(sprintf("    Best child p=%s did not beat parent p=%s, stopping",
                       format(best_p, scientific = TRUE, digits = 2),
                       format(current_p, scientific = TRUE, digits = 2)))
+      commit_branch(branch_results)
       break
     }
     
