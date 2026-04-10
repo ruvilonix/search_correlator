@@ -162,7 +162,7 @@ explore_seed <- function(seed, target_vals) {
   repeat {
     depth <- depth + 1L
     
-    children <- head(setdiff(current_related, results$term), RELATED_N)
+    children <- head(setdiff(current_related, c(results$term, names(branch_results))), RELATED_N)
     children <- children[nchar(trimws(children)) > 0]
     
     if (length(children) == 0) {
