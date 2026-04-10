@@ -3,7 +3,7 @@ This script tests correlation of search interest at the USA metro level, compari
 To use:
 
 1. Install the [gtrendsR](https://github.com/PMassicotte/gtrendsR) package with `install.packages("gtrendsR")`.
-2. Run the `fetch_target.R` script to get data for a specific term of interest, after seeting the file's `TARGET_TERM` variable to the term of interest.
+2. Run the `fetch_target.R` script to get data for a specific term of interest, after setting the file's `TARGET_TERM` variable to the term of interest.
 3. Run the `trends_correlator.R` script to systematically test correlation with other terms.
 
 The file used for seed words can be changed with the `SEED_FILE` variable. Some seed files are included in the repo (common words, diseases, and body parts).
