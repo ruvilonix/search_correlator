@@ -1,0 +1,302 @@
+# From https://englishfornoobs.com/human-body-parts-list-a-z-pdf/
+# "the" and "a" removed
+
+mouth
+cheek
+knob
+lash
+lip
+lobe of ear
+nostril
+tooth
+ear
+eye
+eyebrow
+eyelid
+ocular sphere
+eyebrows
+gum
+nose
+teeth
+temples
+Adam’s apple
+chin
+cornea
+face
+hair
+head
+iris
+jaw
+language
+nape of the neck
+neck
+orbit
+palace
+pupil
+retina
+throat
+tympanum
+wrinkles
+
+armpit
+biceps
+fist
+hand
+nail
+triceps
+arm
+inch
+elbow
+front armlever
+index
+major one
+palm
+shoulder
+wrist
+fingers
+phalanges
+belly
+centres
+coasts
+nipples
+size
+back
+chest
+navel
+rib cage
+scapula
+spinal column
+thorax
+ankle
+foot
+knee
+leg
+nail of foot
+toe
+buttocks
+big toe
+calf
+heel
+hip
+plant of the feet
+thigh
+aorta
+blood-vessel
+body
+ligament
+tendon
+vein
+amygdalae
+artery
+bronchi
+genitals
+intestines
+kidneys
+large intestine
+lungs
+small intestine
+Achilles’ tendon
+appendix
+bladder
+brain
+cartilage
+colonist
+diaphragm
+failure
+gall bladder
+heart
+jugular vein
+larynx
+liver
+oesophagus
+pancreas
+penis
+prostate
+pulmonary vein
+rectum
+sternum
+stomach
+thyroid one
+trachea
+urethra
+uterus
+vagina
+coast
+bone
+femur
+humerus
+vertebra
+bone marrow
+carps
+metacarpus
+metatarsi
+phalanges
+tarsi
+basin
+clavicle
+fibula
+iliac bone
+kneecap
+radius
+rib cage
+sacrum
+scapula
+skeleton
+skull
+spinal column
+sternum
+tibia
+ulna
+articulation
+beauty spot
+gland
+moustache
+muscle
+nerve
+blood
+flesh
+freckles
+grease
+members
+mucus
+pulse
+saliva
+skin
+sperm
+sweat
+tears
+bile
+digestive system
+nervous system
+urine
+vomit
+
+# Words copied from https://en.wikipedia.org/wiki/List_of_organs_of_the_human_body
+
+Musculoskeletal 
+Skeletal 
+Skeleton 
+Bones 
+List of bones of the human skeleton
+Joints 
+Ligaments 
+Muscular 
+Muscles 
+List of skeletal muscles of the human body
+Tendons 
+Tendon#List of Tendons
+Digestive 
+Mouth 
+Teeth 
+Tongue 
+Lips 
+Salivary glands 
+Parotid glands 
+Submandibular glands 
+Sublingual glands 
+Pharynx 
+Esophagus 
+Stomach 
+Small intestine 
+Duodenum 
+Jejunum 
+Ileum 
+Large intestine 
+Cecum 
+Ascending colon 
+Transverse colon 
+Descending colon 
+Sigmoid colon 
+Rectum 
+Anal canal 
+Liver 
+Gallbladder 
+Mesentery 
+Pancreas 
+Respiratory 
+Nasal cavity 
+Pharynx 
+Larynx 
+Trachea 
+Bronchi 
+Bronchioles and smaller air passages 
+Lungs 
+Muscles of breathing 
+Urinary 
+Kidneys 
+Ureter 
+Bladder 
+Urethra 
+Reproductive 
+Female 
+Ovaries 
+Fallopian tubes 
+Uterus 
+Cervix 
+Placenta 
+Vulva (including clitoris) 
+Vagina 
+Male 
+Testicles 
+Epididymides 
+Vasa deferentia 
+Seminal vesicles 
+Prostate 
+Bulbourethral glands 
+Penis 
+Scrotum 
+Endocrine 
+Pituitary gland 
+Pineal gland 
+Thyroid gland 
+Parathyroid glands 
+Adrenal glands 
+Pancreas 
+Circulatory 
+Circulatory 
+Heart 
+Arteries 
+List of arteries of the human body
+Veins 
+List of veins of the human body
+Capillaries 
+Lymphatic 
+Lymphatic vessel 
+Lymph node 
+Bone marrow 
+Thymus 
+Spleen 
+Gut-associated lymphoid tissue 
+Tonsils 
+Interstitium 
+Nervous 
+Central nervous 
+Brain 
+Cerebral hemispheres 
+Thalamus 
+Hypothalamus 
+Midbrain 
+Cerebellum 
+Pons 
+Medulla oblongata 
+spinal cord 
+List of nerves of the human body
+Choroid plexus 
+Peripheral nervous 
+Nerves 
+Cranial nerves 
+List of nerves of the human body
+Spinal nerves 
+List of nerves of the human body
+Ganglia 
+Enteric nervous system 
+Sensory organs 
+Head 
+Eye 
+Ear 
+Nose 
+Tongue 
+Integumentary 
+Mammary glands 
+Skin 
+Hair 

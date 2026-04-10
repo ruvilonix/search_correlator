@@ -9,7 +9,7 @@ MIN_DMAS     <- 10
 P_THRESHOLD  <- 0.01
 SLEEP_TIME  <- 1
 ERROR_SLEEP_TIMES <- c(5, 20, 45, 90, 120)
-SEEDS_FILE <- "data/common_disease_seeds.txt"
+SEEDS_FILE <- "seeds/body_part_seeds.txt"
 
 # ============================================================
 # HELPERS

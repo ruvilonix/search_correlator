@@ -1,0 +1,206 @@
+# From https://www.nhs.uk/health-a-to-z/conditions/
+
+ADHD in adults
+ADHD in children and young people
+Anaemia (iron deficiency)
+Anaemia (vitamin B12 or folate deficiency)
+Angina
+Appendicitis
+Arthritis
+Asthma
+Atrial fibrillation
+Autism
+Back pain
+Blood pressure (high)
+Blood pressure (low)
+Bowel cancer
+Bronchiolitis
+Bronchiectasis
+Burns and scalds
+Bursitis
+Cancer
+Chest infection
+Chickenpox
+Cholesterol (high)
+Chronic kidney disease
+Chronic obstructive pulmonary disease (COPD)
+Coeliac disease
+Common cold
+COVID-19
+Crohn's disease
+Dehydration
+Dementia
+Dental abscess
+Diabetes (type 1)
+Diabetes (type 2)
+Diabetic ketoacidosis
+Diverticular disease and diverticulitis
+DVT (deep vein thrombosis)
+Dyslexia
+Ear infections
+Earwax build-up
+Ectopic pregnancy
+Eczema (atopic)
+Eczema (discoid)
+Ehlers-Danlos syndromes
+Encephalitis
+Endometriosis
+Epilepsy
+Erectile dysfunction (impotence)
+Febrile seizures
+Female genital mutilation (FGM)
+Fibroids
+Fibromyalgia
+Flu
+Food allergy
+Food intolerance
+Food poisoning
+Frozen shoulder
+Fungal nail infection
+Gallstones
+Gastritis
+Genital herpes
+Gestational diabetes
+Glandular fever
+Glaucoma
+Gonorrhoea
+Gout
+Gum disease
+Haemochromatosis
+Haemorrhoids (piles)
+Hand, foot and mouth disease
+Head injury and concussion
+Heart attack
+Heart failure
+Heartburn and acid reflux
+Hiatus hernia
+Hyperthyroidism (overactive thyroid)
+Hypoglycaemia (low blood sugar)
+Idiopathic pulmonary fibrosis
+Impetigo
+Indigestion
+Infertility
+Inflammatory bowel disease
+Ingrown toenail
+Insect bites and stings
+Insomnia
+Intracranial hypertension
+Irritable bowel syndrome (IBS)
+Japanese encephalitis
+Jaundice
+Jaundice (newborn)
+Jellyfish and other sea creature stings
+Jet lag
+Joint hypermobility syndrome
+Kawasaki disease
+Keloid scars
+Keratosis pilaris
+Kidney cancer
+Kidney failure, see Chronic kidney disease
+Kidney infection
+Kidney stones
+Klinefelter syndrome
+Knock knees
+Kyphosis
+Labyrinthitis and vestibular neuritis
+Lactose intolerance
+Laryngitis
+Leg cramps
+Liver disease
+Low white blood cell count
+Lung cancer
+Lupus
+Lyme disease
+Lymphoedema
+Measles
+Ménière's disease
+Meningitis
+Migraine
+Miscarriage
+Molluscum contagiosum
+Mouth ulcers
+Multiple sclerosis
+Myalgic encephalomyelitis or chronic fatigue syndrome (ME/CFS)
+Narcolepsy
+Nasal polyps
+Newborn jaundice
+Night terrors and nightmares
+Non-alcoholic fatty liver disease (NAFLD)
+Non-allergic rhinitis
+Non-Hodgkin lymphoma
+Norovirus (vomiting bug)
+Nosebleed
+Obesity
+Oesophageal cancer
+Oral thrush (mouth thrush)
+Osteoarthritis
+Osteomyelitis
+Osteophyte (bone spur)
+Osteoporosis
+Ovarian cancer
+Ovarian cyst
+Pancreatitis (acute)
+Parkinson's disease
+Peripheral neuropathy
+Piles (haemorrhoids)
+Plantar fasciitis
+Pneumonia
+Polycystic ovary syndrome
+Postural tachycardia syndrome (PoTS)
+Pre-eclampsia
+Prostate cancer
+Q fever
+Rabies
+Raynaud's
+Reflux in babies
+Respiratory syncytial virus (RSV)
+Respiratory tract infections (RTIs)
+Restless legs syndrome
+Retinal migraine
+Rheumatoid arthritis
+Ringworm
+Rosacea
+Scabies
+Scarlet fever
+Sciatica
+Sepsis
+Shingles
+Sinusitis (sinus infection)
+Slapped cheek syndrome
+Sleep apnoea
+Stomach ulcer
+Stroke
+Temporomandibular disorder (TMD)
+Tendonitis
+Threadworms
+Thrush in men and women
+Tinnitus
+Tonsillitis
+Transient ischaemic attack (TIA)
+Trigeminal neuralgia
+Type 1 diabetes
+Type 2 diabetes
+Ulcerative colitis
+Underactive thyroid (hypothyroidism)
+Undescended testicles
+Urethritis
+Urinary incontinence
+Urinary tract infections (UTIs)
+Uveitis
+Vaginismus
+Vaginitis
+Varicose eczema
+Varicose veins
+Vascular dementia
+Vasculitis
+Vertigo
+Vitamin B12 or folate deficiency anaemia
+Vitiligo
+Vulval cancer
+Warts and verrucas
+Whiplash
+Whooping cough
+Wolff-Parkinson-White syndrome
+Womb (uterus) cancer
+Yellow fever
+Zika virus
