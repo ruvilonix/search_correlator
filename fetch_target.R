@@ -25,5 +25,6 @@ target <- list(
 message(sprintf("Got %d DMAs", length(target$vals)))
 print(head(target$vals, 10))
 
+dir.create("data",   showWarnings = FALSE, recursive = TRUE)
 saveRDS(target, "data/target_vals.rds")
 message(sprintf("Saved to target_vals.rds  [%s | %s]", target$term, target$time))
