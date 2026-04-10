@@ -8,7 +8,7 @@ RELATED_N    <- 10
 MIN_DMAS     <- 10
 P_THRESHOLD  <- 0.01
 SLEEP_TIME  <- 1
-SLEEP_ERROR  <- 45
+ERROR_SLEEP_TIMES <- c(5, 20, 45, 90, 120)
 SEEDS_FILE <- "data/common_disease_seeds.txt"
 
 # ============================================================
@@ -61,27 +61,35 @@ commit_branch <- function(branch_results) {
   saveRDS(results, "data/results.rds")
 }
 
-safe_fetch <- function(term, target_vals, max_retries = 3) {
-  for (attempt in seq_len(max_retries)) {
+sleep_countdown <- function(seconds) {
+  for (i in seq(seconds, 1)) {
+    message(sprintf("\r      Waiting %ds...  ", i), appendLF = FALSE)
+    Sys.sleep(1)
+  }
+  message("\r      Resuming...          ")
+}
+
+safe_fetch <- function(term, target_vals) {
+
+  for (attempt in seq_along(ERROR_SLEEP_TIMES)) {
     result <- tryCatch({
       fetch_and_score(term, target_vals)
     }, error = function(e) {
-      # "No data" is a definitive answer, not a transient error
       if (grepl("No data returned", e$message, fixed = TRUE)) {
         message(sprintf("      No data for '%s', skipping", term))
         return("NO_DATA")
       }
-      message(sprintf("      ERROR (attempt %d/%d): %s", attempt, max_retries, e$message))
-      Sys.sleep(SLEEP_ERROR)
+      message(sprintf("      ERROR (attempt %d/%d): %s — waiting %ds",
+                      attempt, length(ERROR_SLEEP_TIMES), e$message, ERROR_SLEEP_TIMES[attempt]))
+      sleep_countdown(ERROR_SLEEP_TIMES[attempt])
       NULL
     })
-    # Definitive no-data: record and bail immediately
-    if (identical(result, "NO_DATA")) {
-      return(NULL)
-    }
+    
+    if (identical(result, "NO_DATA")) return(NULL)
     if (!is.null(result)) return(result)
   }
-  message(sprintf("      Failed after %d attempts, skipping '%s'", max_retries, term))
+  
+  message(sprintf("      Failed after %d attempts, skipping '%s'", length(ERROR_SLEEP_TIMES), term))
   NULL
 }
 
