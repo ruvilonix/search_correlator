@@ -222,6 +222,10 @@ explore_seed <- function(seed, target_vals) {
 # MAIN
 # ============================================================
 for (i in seq_along(seeds)) {
+  if (seeds[i] %in% results$term) {
+    message(sprintf("\n=== Seed %d/%d: '%s' — already scored, skipping ===", i, length(seeds), seeds[i]))
+    next
+  }
   message(sprintf("\n=== Seed %d/%d: '%s' ===", i, length(seeds), seeds[i]))
   explore_seed(seeds[i], target_vals)
   
